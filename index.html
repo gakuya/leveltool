@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="description" content="スマートフォンの傾きセンサーを使った水平器アプリ">
+  <meta name="theme-color" content="#0d1117">
+
+  <!-- PWA: ホーム画面追加対応 -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="水平器">
+
+  <!-- PWAマニフェスト -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Appleアイコン（SVGフォールバック、初回キャッシュ生成後はPNG使用） -->
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+
+  <!-- ファビコン（SVG対応ブラウザ用） -->
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+
+  <title>水平器 — Spirit Level</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== スプラッシュ / 許可要求画面 ===== -->
+  <div id="permission-screen" class="screen active">
+    <div class="permission-content">
+      <!-- アプリアイコン -->
+      <div class="app-icon" aria-hidden="true">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="96" height="96">
+          <!-- 外枠リング -->
+          <circle cx="50" cy="50" r="46" fill="none" stroke="#3a9e5f" stroke-width="4"/>
+          <!-- 内側ライン -->
+          <line x1="4" y1="50" x2="96" y2="50" stroke="#3a9e5f" stroke-width="2" opacity="0.4"/>
+          <line x1="50" y1="4" x2="50" y2="96" stroke="#3a9e5f" stroke-width="2" opacity="0.4"/>
+          <!-- 中央バブル -->
+          <circle cx="50" cy="50" r="14" fill="rgba(58,158,95,0.25)" stroke="#3a9e5f" stroke-width="2.5"/>
+          <circle cx="50" cy="50" r="6" fill="#3a9e5f" opacity="0.8"/>
+        </svg>
+      </div>
+
+      <h1 class="app-title">水平器</h1>
+      <p class="app-subtitle">Spirit Level</p>
+
+      <p class="permission-desc">
+        このアプリはスマートフォンの<br>
+        <strong>傾きセンサー</strong>を使用して<br>
+        水平度を測定します。
+      </p>
+
+      <!-- iOS向け: センサー許可ボタン -->
+      <button id="start-btn" class="btn-start" aria-label="計測を開始する">
+        <span class="btn-icon">▶</span>
+        計測開始
+      </button>
+
+      <!-- センサー非対応時のメッセージ（初期非表示） -->
+      <p id="no-sensor-msg" class="error-msg" hidden>
+        ⚠️ このブラウザまたは端末は<br>傾きセンサーに対応していません。
+      </p>
+
+      <p class="https-note">
+        ※ HTTPS 環境または localhost でのみ動作します
+      </p>
+    </div>
+  </div>
+
+  <!-- ===== メイン計測画面 ===== -->
+  <main id="main-screen" class="screen" aria-label="水平器メイン画面">
+
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <h2 class="header-title">水平器</h2>
+      <button id="calibrate-btn" class="btn-calibrate" aria-label="現在の位置をゼロ点に校正する" title="現在の位置をゼロ点に校正">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+        校正
+      </button>
+    </header>
+
+    <!-- 水泡エリア -->
+    <section class="level-area" aria-label="水平器表示エリア">
+
+      <!-- 水平器ビジュアル -->
+      <div class="level-container" id="level-container" aria-live="polite" aria-atomic="true">
+
+        <!-- 外枠 (レベルチューブ) -->
+        <div class="level-tube" id="level-tube">
+
+          <!-- グリッドライン -->
+          <div class="grid-line horizontal" aria-hidden="true"></div>
+          <div class="grid-line vertical" aria-hidden="true"></div>
+
+          <!-- 中央ターゲットサークル -->
+          <div class="target-circle" aria-hidden="true"></div>
+
+          <!-- 目盛りリング -->
+          <div class="tick-ring" aria-hidden="true">
+            <span class="tick tick-top"></span>
+            <span class="tick tick-right"></span>
+            <span class="tick tick-bottom"></span>
+            <span class="tick tick-left"></span>
+          </div>
+
+          <!-- 水泡バブル -->
+          <div class="bubble" id="bubble" aria-hidden="true">
+            <div class="bubble-inner"></div>
+            <div class="bubble-glare"></div>
+          </div>
+
+        </div><!-- /.level-tube -->
+
+      </div><!-- /.level-container -->
+
+      <!-- 水平判定メッセージ -->
+      <div class="status-badge" id="status-badge" aria-live="polite">
+        <span id="status-text">計測中...</span>
+      </div>
+
+    </section><!-- /.level-area -->
+
+    <!-- 角度数値表示 -->
+    <section class="angle-display" aria-label="傾き角度の数値表示">
+      <div class="angle-card" id="card-x">
+        <span class="axis-label">X 軸（左右）</span>
+        <span class="angle-value" id="angle-x">—</span>
+        <span class="axis-unit">°</span>
+      </div>
+      <div class="divider" aria-hidden="true"></div>
+      <div class="angle-card" id="card-y">
+        <span class="axis-label">Y 軸（前後）</span>
+        <span class="angle-value" id="angle-y">—</span>
+        <span class="axis-unit">°</span>
+      </div>
+    </section>
+
+    <!-- フッター情報 -->
+    <footer class="app-footer">
+      <p class="footer-note">許容誤差: ±0.5° 以内で水平と判定</p>
+    </footer>
+
+  </main><!-- /#main-screen -->
+
+  <!-- Service Worker 登録スクリプト -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js')
+          .then(reg => console.log('[SW] 登録完了:', reg.scope))
+          .catch(err => console.warn('[SW] 登録失敗:', err));
+      });
+    }
+  </script>
+
+  <!-- アイコン動的生成（PWA用PNGアイコンをCanvasで生成・キャッシュ） -->
+  <script src="icons/generate-icons.js"></script>
+
+  <!-- メインスクリプト -->
+  <script src="app.js"></script>
+</body>
+</html>

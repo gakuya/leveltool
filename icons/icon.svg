@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- 背景 -->
+  <rect width="512" height="512" rx="96" fill="#161b22"/>
+  <!-- 外枠リング -->
+  <circle cx="256" cy="256" r="200" fill="none" stroke="#3fb950" stroke-width="18"/>
+  <!-- 内側グリッドライン -->
+  <line x1="56" y1="256" x2="456" y2="256" stroke="#3fb950" stroke-width="6" opacity="0.35"/>
+  <line x1="256" y1="56" x2="256" y2="456" stroke="#3fb950" stroke-width="6" opacity="0.35"/>
+  <!-- 目盛り -->
+  <line x1="256" y1="68" x2="256" y2="108" stroke="#3fb950" stroke-width="8" stroke-linecap="round"/>
+  <line x1="256" y1="404" x2="256" y2="444" stroke="#3fb950" stroke-width="8" stroke-linecap="round"/>
+  <line x1="68" y1="256" x2="108" y2="256" stroke="#3fb950" stroke-width="8" stroke-linecap="round"/>
+  <line x1="404" y1="256" x2="444" y2="256" stroke="#3fb950" stroke-width="8" stroke-linecap="round"/>
+  <!-- ターゲットサークル（破線） -->
+  <circle cx="256" cy="256" r="88" fill="none" stroke="#484f58" stroke-width="5" stroke-dasharray="12 8"/>
+  <!-- 水泡 -->
+  <circle cx="256" cy="256" r="64" fill="rgba(63,185,80,0.28)"/>
+  <circle cx="256" cy="256" r="64" fill="none" stroke="#3fb950" stroke-width="10"/>
+  <!-- 水泡グレア -->
+  <ellipse cx="238" cy="234" rx="24" ry="14" fill="rgba(255,255,255,0.18)" transform="rotate(-20 238 234)"/>
+  <!-- 中心点 -->
+  <circle cx="256" cy="256" r="16" fill="#3fb950" opacity="0.85"/>
+</svg>

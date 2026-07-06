@@ -1,0 +1,698 @@
+/* =====================================================
+   style.css — 水平器 PWA
+   ダークテーマ / スマートフォン最適化
+   ===================================================== */
+
+/* ── Google Fonts ── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+/* ─────────────────────────────────────────
+   CSS カスタムプロパティ（デザイントークン）
+───────────────────────────────────────── */
+:root {
+  /* カラーパレット */
+  --color-bg:          #0d1117;
+  --color-surface:     #161b22;
+  --color-surface-2:   #21262d;
+  --color-border:      #30363d;
+  --color-border-light:#484f58;
+
+  /* テキスト */
+  --color-text-primary:   #e6edf3;
+  --color-text-secondary: #8b949e;
+  --color-text-muted:     #484f58;
+
+  /* アクセントカラー */
+  --color-green:       #3fb950;
+  --color-green-glow:  rgba(63, 185, 80, 0.35);
+  --color-green-dim:   rgba(63, 185, 80, 0.12);
+  --color-yellow:      #d29922;
+  --color-yellow-glow: rgba(210, 153, 34, 0.35);
+  --color-orange:      #db6d28;
+  --color-red:         #f85149;
+  --color-blue:        #388bfd;
+
+  /* 水泡カラー（デフォルト: 傾斜中） */
+  --bubble-fill:       rgba(210, 153, 34, 0.45);
+  --bubble-border:     #d29922;
+  --bubble-glow:       rgba(210, 153, 34, 0.4);
+
+  /* レイアウト */
+  --tube-size:         min(72vw, 320px);
+  --bubble-size:       calc(var(--tube-size) * 0.26);
+  --target-size:       calc(var(--tube-size) * 0.20);
+
+  /* トランジション */
+  --transition-fast:   150ms ease;
+  --transition-normal: 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  /* セーフエリア対応 */
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ─────────────────────────────────────────
+   リセット & ベース
+───────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100%;
+  min-height: 100dvh;
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: 'Inter', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans',
+               'Yu Gothic', 'Meiryo', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow: hidden;
+  /* iOS Safe Area */
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  /* テキスト選択禁止（UIとして自然に） */
+  -webkit-user-select: none;
+  user-select: none;
+  /* タップハイライト削除 */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ─────────────────────────────────────────
+   画面切り替え
+───────────────────────────────────────── */
+.screen {
+  display: none;
+  width: 100%;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* ─────────────────────────────────────────
+   許可要求画面
+───────────────────────────────────────── */
+#permission-screen {
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  background: radial-gradient(
+    ellipse 80% 60% at 50% 40%,
+    rgba(63, 185, 80, 0.06) 0%,
+    transparent 70%
+  ), var(--color-bg);
+}
+
+.permission-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: 340px;
+  width: 100%;
+}
+
+/* アプリアイコン */
+.app-icon {
+  width: 96px;
+  height: 96px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 0 0 4px rgba(63, 185, 80, 0.08),
+    0 8px 24px rgba(0, 0, 0, 0.4);
+  margin-bottom: 0.5rem;
+}
+
+.app-title {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: linear-gradient(135deg, #e6edf3 0%, #3fb950 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.app-subtitle {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-top: -0.6rem;
+}
+
+.permission-desc {
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+  line-height: 1.8;
+  margin: 0.5rem 0;
+}
+
+.permission-desc strong {
+  color: var(--color-text-primary);
+}
+
+/* 開始ボタン */
+.btn-start {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 2.5rem;
+  background: linear-gradient(135deg, #238636, #2ea043);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  box-shadow:
+    0 0 0 1px rgba(63, 185, 80, 0.3),
+    0 4px 16px rgba(46, 160, 67, 0.35);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  letter-spacing: 0.04em;
+}
+
+.btn-start:active {
+  transform: scale(0.96);
+  box-shadow: 0 0 0 1px rgba(63, 185, 80, 0.2);
+}
+
+.btn-icon {
+  font-size: 0.85rem;
+}
+
+/* エラーメッセージ */
+.error-msg {
+  background: rgba(248, 81, 73, 0.12);
+  border: 1px solid rgba(248, 81, 73, 0.3);
+  border-radius: 8px;
+  color: #f85149;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  padding: 0.75rem 1rem;
+  text-align: center;
+}
+
+/* HTTPS注記 */
+.https-note {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-top: 0.5rem;
+}
+
+/* ─────────────────────────────────────────
+   メイン計測画面
+───────────────────────────────────────── */
+#main-screen {
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 0;
+  height: 100dvh;
+}
+
+/* ヘッダー */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 1.2rem;
+  padding-top: calc(0.8rem + var(--safe-top));
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.header-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-text-primary);
+}
+
+/* 校正ボタン */
+.btn-calibrate {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  background: var(--color-surface-2);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.btn-calibrate:active {
+  background: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+/* ─────────────────────────────────────────
+   水平器表示エリア
+───────────────────────────────────────── */
+.level-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 1.5rem 1rem;
+  background: radial-gradient(
+    ellipse 90% 70% at 50% 50%,
+    rgba(255,255,255,0.015) 0%,
+    transparent 70%
+  );
+}
+
+/* 水平器コンテナ（アニメーション用ラッパー） */
+.level-container {
+  position: relative;
+  width: var(--tube-size);
+  height: var(--tube-size);
+}
+
+/* 水平器チューブ（外枠） */
+.level-tube {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse 80% 80% at 40% 35%,
+    rgba(255,255,255,0.04) 0%,
+    rgba(255,255,255,0.01) 50%,
+    transparent 100%
+  ),
+  var(--color-surface);
+  border: 3px solid var(--color-border-light);
+  box-shadow:
+    inset 0 2px 6px rgba(0,0,0,0.5),
+    inset 0 -2px 4px rgba(255,255,255,0.02),
+    0 0 0 8px var(--color-surface),
+    0 0 0 10px var(--color-border),
+    0 4px 32px rgba(0,0,0,0.5);
+  overflow: hidden;
+}
+
+/* グリッドライン（水平・垂直の基準線） */
+.grid-line {
+  position: absolute;
+  background: var(--color-border-light);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.grid-line.horizontal {
+  top: 50%;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  transform: translateY(-0.5px);
+}
+
+.grid-line.vertical {
+  left: 50%;
+  top: 10%;
+  bottom: 10%;
+  width: 1px;
+  transform: translateX(-0.5px);
+}
+
+/* ターゲットサークル（中央基準円） */
+.target-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--target-size);
+  height: var(--target-size);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px dashed var(--color-border-light);
+  pointer-events: none;
+}
+
+/* 目盛りリング */
+.tick-ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tick {
+  position: absolute;
+  background: var(--color-text-muted);
+  border-radius: 2px;
+}
+
+.tick-top    { top: 6%;   left: 50%; width: 2px; height: 8%; transform: translateX(-50%); }
+.tick-bottom { bottom: 6%;left: 50%; width: 2px; height: 8%; transform: translateX(-50%); }
+.tick-left   { left: 6%;  top: 50%;  height: 2px; width: 8%; transform: translateY(-50%); }
+.tick-right  { right: 6%; top: 50%;  height: 2px; width: 8%; transform: translateY(-50%); }
+
+/* ─────────────────────────────────────────
+   バブル（水泡）
+───────────────────────────────────────── */
+.bubble {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--bubble-size);
+  height: var(--bubble-size);
+  /* JavaScriptで translateX(-50%) translateY(-50%) translate(dx, dy) を上書き */
+  transform: translate(-50%, -50%);
+  transform-origin: center center;
+  border-radius: 50%;
+  background: var(--bubble-fill);
+  border: 2.5px solid var(--bubble-border);
+  box-shadow:
+    0 0 12px var(--bubble-glow),
+    0 0 24px var(--bubble-glow),
+    inset 0 1px 3px rgba(255,255,255,0.15);
+  transition:
+    background var(--transition-normal),
+    border-color var(--transition-normal),
+    box-shadow var(--transition-normal);
+  will-change: transform;
+}
+
+/* バブル内側の輝き */
+.bubble-inner {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle 40% 40% at 38% 32%,
+    rgba(255,255,255,0.18) 0%,
+    transparent 60%
+  );
+  pointer-events: none;
+}
+
+/* バブル上部グレア */
+.bubble-glare {
+  position: absolute;
+  top: 12%;
+  left: 20%;
+  width: 38%;
+  height: 22%;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.22);
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+/* ── 水平状態のバブルカラー ── */
+.bubble.is-level {
+  --bubble-fill:   rgba(63, 185, 80, 0.4);
+  --bubble-border: var(--color-green);
+  --bubble-glow:   var(--color-green-glow);
+}
+
+/* ── 水平チューブの水平時グロー ── */
+.level-tube.is-level {
+  box-shadow:
+    inset 0 2px 6px rgba(0,0,0,0.4),
+    inset 0 -2px 4px rgba(255,255,255,0.02),
+    0 0 0 8px var(--color-surface),
+    0 0 0 10px rgba(63, 185, 80, 0.5),
+    0 4px 32px rgba(0,0,0,0.5),
+    0 0 48px rgba(63, 185, 80, 0.15);
+}
+
+/* ─────────────────────────────────────────
+   水平判定ステータスバッジ
+───────────────────────────────────────── */
+.status-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 1.6rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 100px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  transition: all var(--transition-normal);
+  letter-spacing: 0.04em;
+  min-width: 160px;
+}
+
+.status-badge.is-level {
+  background: var(--color-green-dim);
+  border-color: rgba(63, 185, 80, 0.4);
+  color: var(--color-green);
+  box-shadow: 0 0 16px rgba(63, 185, 80, 0.15);
+}
+
+.status-badge.is-tilted {
+  background: rgba(210, 153, 34, 0.1);
+  border-color: rgba(210, 153, 34, 0.3);
+  color: var(--color-yellow);
+}
+
+/* ─────────────────────────────────────────
+   角度数値表示
+───────────────────────────────────────── */
+.angle-display {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.angle-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem 0.5rem;
+  gap: 0.25rem;
+  transition: background var(--transition-normal);
+}
+
+.angle-card.is-level {
+  background: var(--color-green-dim);
+}
+
+.divider {
+  width: 1px;
+  background: var(--color-border);
+  flex-shrink: 0;
+}
+
+.axis-label {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 500;
+}
+
+.angle-value {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 1.85rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  min-width: 5ch;
+  text-align: center;
+  transition: color var(--transition-normal);
+}
+
+.angle-card.is-level .angle-value {
+  color: var(--color-green);
+}
+
+.angle-card.is-tilted .angle-value {
+  color: var(--color-yellow);
+}
+
+.axis-unit {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+/* ─────────────────────────────────────────
+   フッター
+───────────────────────────────────────── */
+.app-footer {
+  padding: 0.5rem 1rem;
+  padding-bottom: calc(0.5rem + var(--safe-bottom));
+  text-align: center;
+  background: var(--color-surface);
+  flex-shrink: 0;
+}
+
+.footer-note {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  letter-spacing: 0.02em;
+}
+
+/* ─────────────────────────────────────────
+   校正フラッシュエフェクト
+───────────────────────────────────────── */
+@keyframes calibrate-flash {
+  0%   { opacity: 1; }
+  30%  { opacity: 0.5; }
+  60%  { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+.level-tube.calibrating {
+  animation: calibrate-flash 0.4s ease;
+}
+
+/* ─────────────────────────────────────────
+   水平パルスアニメーション（水平達成時）
+───────────────────────────────────────── */
+@keyframes level-pulse {
+  0%   { box-shadow: 0 0 0 0px rgba(63, 185, 80, 0.4); }
+  70%  { box-shadow: 0 0 0 12px rgba(63, 185, 80, 0); }
+  100% { box-shadow: 0 0 0 0px rgba(63, 185, 80, 0); }
+}
+
+.bubble.pulse {
+  animation: level-pulse 0.6s ease-out;
+}
+
+/* ─────────────────────────────────────────
+   ローディングスピナー（センサー待機中）
+───────────────────────────────────────── */
+@keyframes spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.bubble.waiting {
+  border-style: dashed;
+  animation: bubble-wait 2s linear infinite;
+  opacity: 0.5;
+}
+
+@keyframes bubble-wait {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* ─────────────────────────────────────────
+   横向き（Landscape）対応
+───────────────────────────────────────── */
+@media (orientation: landscape) {
+  :root {
+    --tube-size: min(46vh, 280px);
+  }
+
+  #main-screen {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .app-header {
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  .level-area {
+    flex: 1;
+    padding: 0.75rem;
+    gap: 1rem;
+  }
+
+  .angle-display {
+    flex-direction: column;
+    width: 140px;
+    border-top: none;
+    border-bottom: none;
+    border-left: 1px solid var(--color-border);
+  }
+
+  .divider {
+    width: auto;
+    height: 1px;
+  }
+
+  .app-footer {
+    width: 100%;
+  }
+}
+
+/* ─────────────────────────────────────────
+   小画面（iPhone SE等）対応
+───────────────────────────────────────── */
+@media (max-height: 600px) and (orientation: portrait) {
+  :root {
+    --tube-size: min(56vw, 240px);
+  }
+
+  .angle-value {
+    font-size: 1.5rem;
+  }
+
+  .level-area {
+    gap: 1rem;
+    padding: 1rem;
+  }
+}
+
+/* ─────────────────────────────────────────
+   大画面（タブレット）対応
+───────────────────────────────────────── */
+@media (min-width: 600px) {
+  :root {
+    --tube-size: min(50vw, 360px);
+  }
+}
+
+/* ─────────────────────────────────────────
+   ダークモード強制（OSテーマに関わらず）
+───────────────────────────────────────── */
+@media (prefers-color-scheme: light) {
+  /* アプリはダークテーマ固定 */
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
+  }
+}
+
+/* ─────────────────────────────────────────
+   アクセシビリティ: モーション軽減
+───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .bubble,
+  .status-badge,
+  .angle-card,
+  .angle-value {
+    transition: none;
+  }
+
+  .bubble.pulse {
+    animation: none;
+  }
+}

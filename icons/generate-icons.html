@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>アイコン生成ツール</title>
+<style>
+  body { background: #0d1117; color: #e6edf3; font-family: sans-serif; padding: 20px; }
+  canvas { display: block; margin: 8px; border: 1px solid #333; }
+  .grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { background: #238636; color: white; border: none; padding: 10px 20px;
+           border-radius: 8px; cursor: pointer; font-size: 14px; margin: 10px 0; }
+  a { color: #3fb950; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<h2>水平器 PWA — アイコン生成ツール</h2>
+<p>以下のCanvasにアイコンが描画されます。各サイズの「保存」リンクをクリックして icons/ フォルダに保存してください。</p>
+<button onclick="generateAll()">全サイズ生成</button>
+<div class="grid" id="canvasGrid"></div>
+<div class="links" id="downloadLinks"></div>
+
+<script>
+const SIZES = [72, 96, 128, 144, 152, 192, 384, 512];
+
+function drawIcon(canvas, size) {
+  const ctx = canvas.getContext('2d');
+  canvas.width = size;
+  canvas.height = size;
+  const cx = size / 2;
+  const cy = size / 2;
+  const r = size * 0.39;
+  const scale = size / 512;
+
+  // 背景
+  const bgR = size * 0.19;
+  ctx.beginPath();
+  ctx.roundRect(0, 0, size, size, bgR);
+  ctx.fillStyle = '#161b22';
+  ctx.fill();
+
+  // 外枠リング
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = '#3fb950';
+  ctx.lineWidth = size * 0.035;
+  ctx.stroke();
+
+  // グリッドライン
+  ctx.globalAlpha = 0.35;
+  ctx.strokeStyle = '#3fb950';
+  ctx.lineWidth = size * 0.012;
+  const margin = size * 0.1;
+  ctx.beginPath();
+  ctx.moveTo(margin, cy); ctx.lineTo(size - margin, cy);
+  ctx.moveTo(cx, margin); ctx.lineTo(cx, size - margin);
+  ctx.stroke();
+  ctx.globalAlpha = 1.0;
+
+  // 目盛り
+  ctx.strokeStyle = '#3fb950';
+  ctx.lineWidth = size * 0.016;
+  ctx.lineCap = 'round';
+  const tickInner = r * 0.85;
+  const tickOuter = r * 1.02;
+  [[cx, cy - tickOuter, cx, cy - tickInner],
+   [cx, cy + tickOuter, cx, cy + tickInner],
+   [cx - tickOuter, cy, cx - tickInner, cy],
+   [cx + tickOuter, cy, cx + tickInner, cy]].forEach(([x1,y1,x2,y2]) => {
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  });
+
+  // ターゲットサークル
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.44, 0, Math.PI * 2);
+  ctx.strokeStyle = '#484f58';
+  ctx.lineWidth = size * 0.010;
+  ctx.setLineDash([size * 0.024, size * 0.016]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 水泡（グラデーション）
+  const bubbleR = r * 0.32;
+  const grad = ctx.createRadialGradient(cx - bubbleR*0.3, cy - bubbleR*0.3, 0, cx, cy, bubbleR);
+  grad.addColorStop(0, 'rgba(63,185,80,0.50)');
+  grad.addColorStop(1, 'rgba(63,185,80,0.18)');
+  ctx.beginPath();
+  ctx.arc(cx, cy, bubbleR, 0, Math.PI * 2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.strokeStyle = '#3fb950';
+  ctx.lineWidth = size * 0.020;
+  ctx.stroke();
+
+  // グレア
+  ctx.save();
+  ctx.translate(cx - bubbleR*0.22, cy - bubbleR*0.3);
+  ctx.rotate(-0.35);
+  ctx.scale(1, 0.55);
+  ctx.beginPath();
+  ctx.arc(0, 0, bubbleR * 0.45, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  ctx.fill();
+  ctx.restore();
+
+  // 中心点
+  ctx.beginPath();
+  ctx.arc(cx, cy, size * 0.032, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(63,185,80,0.85)';
+  ctx.fill();
+}
+
+function generateAll() {
+  const grid = document.getElementById('canvasGrid');
+  const links = document.getElementById('downloadLinks');
+  grid.innerHTML = '';
+  links.innerHTML = '';
+
+  SIZES.forEach(size => {
+    const canvas = document.createElement('canvas');
+    drawIcon(canvas, size);
+    grid.appendChild(canvas);
+
+    const dataUrl = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `icon-${size}.png`;
+    a.textContent = `icon-${size}.png を保存`;
+    links.appendChild(a);
+  });
+}
+
+// ページ読み込み時に自動生成
+window.onload = generateAll;
+</script>
+</body>
+</html>
